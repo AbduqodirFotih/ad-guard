@@ -26,3 +26,10 @@ class GuardTests(unittest.IsolatedAsyncioTestCase):
         c=MagicMock(); c.bot.get_chat_member=AsyncMock(return_value=MagicMock(status='administrator'))
         await bot.moderate(u,c); u.effective_message.delete.assert_not_awaited()
         c.bot.get_chat_member.return_value.status='member'; await bot.moderate(u,c); u.effective_message.delete.assert_awaited_once()
+    async def test_non_admin_cannot_enable(self):
+        u=MagicMock(); u.effective_user.id=5; u.effective_chat.id=1; u.effective_chat.type='group'; u.effective_message.reply_text=AsyncMock()
+        c=MagicMock(); c.args=['on']; c.bot.get_chat_member=AsyncMock(return_value=MagicMock(status='member'))
+        await bot.toggle(u,c); self.assertFalse(bot.enabled(1))
+    async def test_moderation_disabled_by_default(self):
+        u=MagicMock(); u.effective_user.id=5; u.effective_chat.id=1; u.effective_message.delete=AsyncMock()
+        await bot.moderate(u,MagicMock()); u.effective_message.delete.assert_not_awaited()
